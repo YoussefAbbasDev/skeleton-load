@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Article · skeleton-load</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/app.css" />
+    <script>
+      try {
+        window.SKELETON_LOAD_CONFIG = { preset: localStorage.getItem('skl-preset') || 'shimmer', delay: 100 }
+      } catch (e) {
+        window.SKELETON_LOAD_CONFIG = { delay: 100 }
+      }
+    </script>
+    <script src="/dist/skeleton-load.auto.js" defer></script>
+    <script src="assets/demo.js" defer></script>
+  </head>
+  <body>
+    <main class="page narrow">
+      <header class="article-head">
+        <span class="eyebrow">Design systems</span>
+        <h1 class="display" style="font-size: clamp(32px, 5vw, 52px)">
+          The quiet craft of a loading state that respects the reader.
+        </h1>
+        <div class="article-meta">
+          <img
+            src="/demo/slow/author"
+            width="40"
+            height="40"
+            alt="Portrait of Nadia Rahman"
+            style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover"
+          />
+          <span>Nadia Rahman</span>
+          <span>·</span>
+          <time datetime="2026-11-18">18 Nov 2026</time>
+          <span>·</span>
+          <span>6 min read</span>
+        </div>
+      </header>
+
+      <figure class="article-hero">
+        <img src="/demo/slow/concrete-house" width="1600" height="800" alt="Concrete house at dusk" />
+      </figure>
+
+      <article class="prose">
+        <p>
+          A skeleton screen is a promise about the shape of what is coming. When the promise is kept, the
+          reader never notices it. When it is broken — a card that collapses, a headline that jumps two
+          lines, a shimmer that lands on the wrong side of the page — it becomes the loudest thing on
+          screen.
+        </p>
+        <p>
+          Most implementations break that promise because they guess. They paint a generic grey box and
+          hope the content lands inside it. The result is a layout that shifts at exactly the moment the
+          reader starts reading, which is the worst possible time.
+        </p>
+        <blockquote>
+          The best loading state is the one that reserves the space the content will need — before it
+          needs it.
+        </blockquote>
+        <h2>Measure, don’t guess</h2>
+        <p>
+          Reserving space is not a styling problem, it is a measurement problem. An image with width and
+          height attributes already tells the browser how tall it will be. A grid of cards already has a
+          column template. A table already has row heights. The only missing piece is the content inside
+          the boxes.
+        </p>
+        <p>
+          That is why a good skeleton library should be conservative: derive what it can from the layout
+          that exists, and ask for a hint only where the layout genuinely cannot know. One attribute on
+          the container is usually enough.
+        </p>
+        <h2>Timing is part of the design</h2>
+        <p>
+          A shimmer that appears for 80 milliseconds is not helping anyone. It reads as a glitch. The
+          delay and the minimum visible time matter as much as the gradient, and both should be tuned to
+          the real speed of your backend, not to a demo.
+        </p>
+      </article>
+
+      <section class="comments" id="comments" data-skeleton="list" data-skeleton-count="4"></section>
+
+      <footer class="footer">
+        <span>skeleton-load v0.1.0 · MIT</span>
+        <span>comments use data-skeleton="list" · 2.2s</span>
+      </footer>
+    </main>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const comments = document.getElementById('comments')
+
+        const DATA = [
+          {
+            name: 'Maya Ibrahim',
+            initials: 'MI',
+            text: 'The measurement point is the one people skip. Reserving space is genuinely the whole trick.',
+            time: '2 hours ago',
+          },
+          {
+            name: 'Omar Farouk',
+            initials: 'OF',
+            text: 'We dropped our CLS from 0.18 to 0.01 just by giving images their real aspect ratio.',
+            time: '4 hours ago',
+          },
+          {
+            name: 'Sara Nabil',
+            initials: 'SN',
+            text: 'Would love a follow-up on reduced motion — the shimmer is the first thing I turn off.',
+            time: 'yesterday',
+          },
+          {
+            name: 'Karim Saleh',
+            initials: 'KS',
+            text: 'The delayed-reveal rule saved us. Nothing flashes on a warm cache anymore.',
+            time: 'yesterday',
+          },
+        ]
+
+        const run = async () => {
+          comments.innerHTML = ''
+          window.SkeletonLoad?.refresh(comments)
+          await window.demo.sleep(2200)
+          comments.innerHTML = DATA.map(
+            (comment) => `
+            <div class="card comment">
+              <span class="avatar">${comment.initials}</span>
+              <div class="body">
+                <strong>${comment.name}</strong>
+                <p>${comment.text}</p>
+                <time>${comment.time}</time>
+              </div>
+            </div>`,
+          ).join('')
+        }
+
+        window.__demo = { replay: run }
+        run()
+      })
+    </script>
+  </body>
+</html>

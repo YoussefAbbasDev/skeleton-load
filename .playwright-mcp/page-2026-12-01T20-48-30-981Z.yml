@@ -1,0 +1,134 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - link "s skeleton-load v0.1" [ref=e3] [cursor=pointer]:
+      - /url: index.html
+      - generic [ref=e4]: s
+      - text: skeleton-load
+      - generic [ref=e5]: v0.1
+    - navigation [ref=e6]:
+      - link "Overview" [ref=e7] [cursor=pointer]:
+        - /url: index.html
+      - link "Shop" [ref=e8] [cursor=pointer]:
+        - /url: shop.html
+      - link "Dashboard" [ref=e9] [cursor=pointer]:
+        - /url: dashboard.html
+      - link "Article" [ref=e10] [cursor=pointer]:
+        - /url: article.html
+      - link "SPA" [ref=e11] [cursor=pointer]:
+        - /url: spa.html
+    - generic [ref=e12]:
+      - generic [ref=e14]: "2"
+      - text: loading
+    - group "Skeleton preset" [ref=e15]:
+      - button "Shimmer" [ref=e16] [cursor=pointer]
+      - button "Pulse" [ref=e17] [cursor=pointer]
+      - button "Static" [ref=e18] [cursor=pointer]
+    - button "Toggle theme" [ref=e19] [cursor=pointer]
+    - button "Replay" [ref=e22] [cursor=pointer]
+  - main [ref=e23]:
+    - generic [ref=e24]:
+      - generic [ref=e25]:
+        - generic [ref=e26]: Skeleton loading, solved
+        - heading [level=1] [ref=e27]:
+          - text: Loading states that
+          - emphasis [ref=e28]: look like the page
+          - text: .
+        - paragraph [ref=e29]: One script tag. Every image and video gets a shimmer that reserves the exact space it needs. Mark a container with a single attribute and every page is covered — no layout shift, no flash, no guesswork.
+        - generic [ref=e30]:
+          - link "See it on a shop" [ref=e31] [cursor=pointer]:
+            - /url: shop.html
+          - link "Open the dashboard" [ref=e32] [cursor=pointer]:
+            - /url: dashboard.html
+        - paragraph [ref=e33]: 1 script tag · ~7 kB gzip · zero dependencies · works with React, Vue, Next and plain HTML
+      - figure "this image needed no attribute" [ref=e34]:
+        - img "Abstract aurora artwork" [ref=e35]
+    - generic [ref=e39]:
+      - heading "Four pages, one script" [level=2] [ref=e40]
+      - paragraph [ref=e41]: Each demo reloads its data on every visit, so you can watch the skeletons do their job.
+    - generic [ref=e42]:
+      - link "🛍️ Product grid Six cards, slow images and a filtered API. Grid skeleton, three columns. Open shop →" [ref=e43] [cursor=pointer]:
+        - /url: shop.html
+        - generic [ref=e44]: 🛍️
+        - heading "Product grid" [level=3] [ref=e45]
+        - paragraph [ref=e46]: Six cards, slow images and a filtered API. Grid skeleton, three columns.
+        - generic [ref=e47]: Open shop →
+      - link "📊 Dashboard Chart, table and activity feed loading at different speeds. Open dashboard →" [ref=e48] [cursor=pointer]:
+        - /url: dashboard.html
+        - generic [ref=e49]: 📊
+        - heading "Dashboard" [level=3] [ref=e50]
+        - paragraph [ref=e51]: Chart, table and activity feed loading at different speeds.
+        - generic [ref=e52]: Open dashboard →
+      - link "📝 Editorial A 16:8 hero image, long-form copy and comments that arrive late. Open article →" [ref=e53] [cursor=pointer]:
+        - /url: article.html
+        - generic [ref=e54]: 📝
+        - heading "Editorial" [level=3] [ref=e55]
+        - paragraph [ref=e56]: A 16:8 hero image, long-form copy and comments that arrive late.
+        - generic [ref=e57]: Open article →
+      - link "🧭 Single-page app Client-side navigation with no extra code — the observer keeps up. Open SPA →" [ref=e58] [cursor=pointer]:
+        - /url: spa.html
+        - generic [ref=e59]: 🧭
+        - heading "Single-page app" [level=3] [ref=e60]
+        - paragraph [ref=e61]: Client-side navigation with no extra code — the observer keeps up.
+        - generic [ref=e62]: Open SPA →
+    - generic [ref=e64]:
+      - heading "Playground" [level=2] [ref=e65]
+      - paragraph [ref=e66]: Pick a shape, then replay the load and watch the skeleton mirror it.
+    - generic [ref=e68]:
+      - generic [ref=e69]:
+        - paragraph [ref=e70]: Shape
+        - generic [ref=e71]:
+          - button "auto" [ref=e72] [cursor=pointer]
+          - button "card" [ref=e73] [cursor=pointer]
+          - button "grid" [ref=e74] [cursor=pointer]
+          - button "list" [ref=e75] [cursor=pointer]
+          - button "text" [ref=e76] [cursor=pointer]
+          - button "table" [ref=e77] [cursor=pointer]
+          - button "media" [ref=e78] [cursor=pointer]
+          - button "avatar" [ref=e79] [cursor=pointer]
+          - button "chart" [ref=e80] [cursor=pointer]
+          - button "profile" [ref=e81] [cursor=pointer]
+      - generic [ref=e82]:
+        - paragraph [ref=e83]: Attribute
+        - generic [ref=e84]: <div data-skeleton="auto"></div>
+      - button "Replay load" [ref=e85] [cursor=pointer]
+    - generic [ref=e89]:
+      - heading "How much do you have to write?" [level=2] [ref=e90]
+      - paragraph [ref=e91]: Three rules, and that is the whole integration.
+    - generic [ref=e92]:
+      - generic [ref=e93]:
+        - generic [ref=e94]: ⚡
+        - heading "Automatic" [level=3] [ref=e95]
+        - paragraph [ref=e96]:
+          - code [ref=e97]: <img>
+          - text: ","
+          - code [ref=e98]: <video>
+          - text: and
+          - code [ref=e99]: <iframe>
+          - text: are detected on their own. No attribute, no wrapper, no JS.
+      - generic [ref=e100]:
+        - generic [ref=e101]: 🏷️
+        - heading "One attribute per zone" [level=3] [ref=e102]
+        - paragraph [ref=e103]:
+          - code [ref=e104]: data-skeleton="auto"
+          - text: on a container covers every child, and stops at anything marked
+          - code [ref=e105]: "\"off\""
+          - text: .
+      - generic [ref=e106]:
+        - generic [ref=e107]: 🎛️
+        - heading "No guesswork" [level=3] [ref=e108]
+        - paragraph [ref=e109]:
+          - text: "Presets are deterministic:"
+          - code [ref=e110]: card
+          - text: ","
+          - code [ref=e111]: table
+          - text: ","
+          - code [ref=e112]: list
+          - text: ","
+          - code [ref=e113]: text
+          - text: ","
+          - code [ref=e114]: chart
+          - text: and more.
+    - generic [ref=e115]: <main data-skeleton="auto"> <img src="/hero.jpg"> <!-- automatic --> <div id="products"></div> <!-- skeleton via auto --> <table data-skeleton="table"></table> </main>
+    - generic [ref=e116]:
+      - generic [ref=e117]: skeleton-load v0.1.0 · MIT
+      - generic [ref=e118]: Built for pages that deserve better than a spinner.

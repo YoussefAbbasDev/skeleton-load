@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard · skeleton-load</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/app.css" />
+    <script>
+      try {
+        window.SKELETON_LOAD_CONFIG = { preset: localStorage.getItem('skl-preset') || 'shimmer', delay: 100 }
+      } catch (e) {
+        window.SKELETON_LOAD_CONFIG = { delay: 100 }
+      }
+    </script>
+    <script src="/dist/skeleton-load.auto.js" defer></script>
+    <script src="assets/demo.js" defer></script>
+  </head>
+  <body>
+    <main class="page">
+      <div class="section-head" style="padding-top: 12px; margin-bottom: 26px">
+        <div>
+          <span class="eyebrow">Workspace</span>
+          <h1 style="font-size: clamp(30px, 4vw, 42px); letter-spacing: -0.04em">Revenue overview</h1>
+          <p style="color: var(--muted)">Three panels, three speeds. Watch each skeleton end exactly where its content begins.</p>
+        </div>
+        <button class="button ghost" type="button" id="refresh">Refresh data</button>
+      </div>
+
+      <section class="dash">
+        <div class="card kpi">
+          <span class="label">Gross volume</span>
+          <span class="value">$128,420</span>
+          <span class="delta up">▲ 12.4% vs last month</span>
+        </div>
+        <div class="card kpi">
+          <span class="label">Net revenue</span>
+          <span class="value">$96,180</span>
+          <span class="delta up">▲ 8.1% vs last month</span>
+        </div>
+        <div class="card kpi">
+          <span class="label">Active customers</span>
+          <span class="value">4,812</span>
+          <span class="delta up">▲ 3.2% vs last month</span>
+        </div>
+        <div class="card kpi">
+          <span class="label">Refund rate</span>
+          <span class="value">1.4%</span>
+          <span class="delta down">▼ 0.3% vs last month</span>
+        </div>
+
+        <div class="card panel span-8">
+          <div class="panel-head">
+            <h3>Revenue by month</h3>
+            <span>Last 8 months</span>
+          </div>
+          <div id="chart" data-skeleton="chart" data-skeleton-h="250" style="min-height: 250px"></div>
+        </div>
+
+        <div class="card panel span-4">
+          <div class="panel-head">
+            <h3>Activity</h3>
+            <span>live</span>
+          </div>
+          <div class="activity" id="activity" data-skeleton="list" data-skeleton-count="4" style="min-height: 250px"></div>
+        </div>
+
+        <div class="card panel span-12" style="padding-bottom: 6px">
+          <div class="panel-head">
+            <h3>Recent invoices</h3>
+            <span>6 rows</span>
+          </div>
+          <div id="table" data-skeleton="table" data-skeleton-count="6"></div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>skeleton-load v0.1.0 · MIT</span>
+        <span>chart · table · list shapes, loaded at 0.9s / 1.4s / 1.9s</span>
+      </footer>
+    </main>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const chart = document.getElementById('chart')
+        const table = document.getElementById('table')
+        const activity = document.getElementById('activity')
+
+        const MONTHS = ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct']
+        const VALUES = [46, 62, 55, 78, 68, 88, 74, 96]
+
+        const chartMarkup = () =>
+          `<div class="chart" style="height: 230px">${VALUES.map(
+            (value, index) =>
+              `<div class="bar" style="height: ${value}%"><span>${MONTHS[index]}</span></div>`,
+          ).join('')}</div>`
+
+        const INVOICES = [
+          { name: 'Maya Ibrahim', mail: 'maya@northwind.co', plan: 'Studio', amount: '$1,240.00', status: 'paid' },
+          { name: 'Omar Farouk', mail: 'omar@lumen.dev', plan: 'Team', amount: '$480.00', status: 'paid' },
+          { name: 'Sara Nabil', mail: 'sara@paperandink.io', plan: 'Studio', amount: '$1,240.00', status: 'pending' },
+          { name: 'Youssef Adel', mail: 'youssef@kite.app', plan: 'Solo', amount: '$120.00', status: 'paid' },
+          { name: 'Lina Haddad', mail: 'lina@atlas.studio', plan: 'Team', amount: '$480.00', status: 'failed' },
+          { name: 'Karim Saleh', mail: 'karim@delta.systems', plan: 'Solo', amount: '$120.00', status: 'paid' },
+        ]
+
+        const initials = (name) =>
+          name
+            .split(' ')
+            .map((part) => part[0])
+            .join('')
+
+        const tableMarkup = () => `
+          <table class="table">
+            <thead>
+              <tr><th>Customer</th><th>Plan</th><th>Amount</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              ${INVOICES.map(
+                (invoice) => `
+                <tr>
+                  <td>
+                    <span class="who">
+                      <span class="avatar">${initials(invoice.name)}</span>
+                      <span>
+                        <strong style="display:block;font-weight:600">${invoice.name}</strong>
+                        <span style="color: var(--faint); font-size: 12px">${invoice.mail}</span>
+                      </span>
+                    </span>
+                  </td>
+                  <td>${invoice.plan}</td>
+                  <td style="font-variant-numeric: tabular-nums">${invoice.amount}</td>
+                  <td><span class="status ${invoice.status}">${invoice.status}</span></td>
+                </tr>`,
+              ).join('')}
+            </tbody>
+          </table>`
+
+        const ACTIVITY = [
+          { name: 'Maya', text: 'upgraded to <strong>Studio</strong>', time: '2 min ago' },
+          { name: 'Omar', text: 'paid invoice <strong>#4821</strong>', time: '18 min ago' },
+          { name: 'Sara', text: 'invited 3 teammates', time: '1 hour ago' },
+          { name: 'Karim', text: 'exported the Q3 report', time: '3 hours ago' },
+        ]
+
+        const activityMarkup = () =>
+          ACTIVITY.map(
+            (item) => `
+            <div class="row">
+              <span class="avatar">${item.name[0]}</span>
+              <div>
+                <p><strong>${item.name}</strong> ${item.text}</p>
+                <time>${item.time}</time>
+              </div>
+            </div>`,
+          ).join('')
+
+        const run = async () => {
+          chart.innerHTML = ''
+          table.innerHTML = ''
+          activity.innerHTML = ''
+          window.SkeletonLoad?.refresh(document.body)
+
+          window.demo.sleep(900).then(() => (chart.innerHTML = chartMarkup()))
+          window.demo.sleep(1400).then(() => (table.innerHTML = tableMarkup()))
+          window.demo.sleep(1900).then(() => (activity.innerHTML = activityMarkup()))
+        }
+
+        document.getElementById('refresh').addEventListener('click', run)
+        window.__demo = { replay: run }
+        run()
+      })
+    </script>
+  </body>
+</html>

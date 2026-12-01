@@ -1,0 +1,326 @@
+/*!
+ * skeleton-load v0.1.0 — MIT
+ * https://github.com/skeleton-load
+ */
+
+.skl-host,
+[data-skl-state] {
+  position: relative;
+}
+
+/* Content is kept in the layout (no CLS) but hidden while the skeleton plays. */
+[data-skl-state="loading"] > *:not(.skl-overlay) {
+  visibility: hidden !important;
+}
+
+.skl-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 180ms cubic-bezier(0.4, 0, 0.2, 1);
+  contain: layout paint style;
+
+  --skl-base: rgba(17, 20, 28, 0.1);
+  --skl-highlight: rgba(255, 255, 255, 0.72);
+  --skl-radius: 8px;
+  --skl-gap: 10px;
+  --skl-surface: #ffffff;
+  --skl-border: rgba(17, 20, 28, 0.08);
+  --skl-line: rgba(17, 20, 28, 0.08);
+  --skl-solid: #f1f1f6;
+}
+
+/* A dark surface needs brighter placeholders to be readable at all. */
+.skl-overlay[data-skl-tone="dark"] {
+  --skl-base: rgba(255, 255, 255, 0.115);
+  --skl-highlight: rgba(255, 255, 255, 0.22);
+  --skl-surface: rgba(255, 255, 255, 0.035);
+  --skl-border: rgba(255, 255, 255, 0.07);
+  --skl-line: rgba(255, 255, 255, 0.07);
+  --skl-solid: #14161c;
+}
+
+.skl-overlay[data-skl-show="1"] {
+  opacity: 1;
+}
+
+/* Temporary state used to measure the skeleton's natural height. */
+.skl-overlay[data-skl-measure] {
+  inset: auto;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+
+.skl-overlay[data-skl-kind="media"] {
+  background: var(--skl-solid);
+  border-radius: var(--skl-radius);
+}
+
+/* ---------- blocks ---------- */
+
+.skl-block {
+  position: relative;
+  min-height: 8px;
+  overflow: hidden;
+  border-radius: var(--skl-radius);
+  background: var(--skl-base);
+}
+
+.skl-block::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--skl-highlight) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: skl-shimmer var(--skl-speed, 1.6s) cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  will-change: transform;
+}
+
+.skl-overlay[data-skl-preset="pulse"] .skl-block::after,
+.skl-overlay[data-skl-preset="static"] .skl-block::after {
+  display: none;
+}
+
+.skl-overlay[data-skl-preset="pulse"] .skl-block {
+  animation: skl-pulse 1.8s ease-in-out infinite;
+}
+
+.skl-overlay[data-skl-preset="static"] .skl-block {
+  opacity: 0.92;
+}
+
+/* Pause everything while the tab is in the background. */
+html[data-skl-idle] .skl-block::after,
+html[data-skl-idle] .skl-block {
+  animation-play-state: paused;
+}
+
+/* ---------- layouts ---------- */
+
+.skl-overlay[data-skl-layout="stack"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--skl-gap);
+}
+
+.skl-overlay[data-skl-layout="row"] {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--skl-gap);
+}
+
+.skl-overlay[data-skl-layout="grid"] {
+  display: grid;
+  gap: var(--skl-gap);
+  grid-template-columns: repeat(var(--skl-cols, 3), minmax(0, 1fr));
+}
+
+.skl-overlay[data-skl-layout="center"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--skl-gap);
+}
+
+.skl-overlay[data-skl-layout="mirror"] {
+  padding: 0;
+}
+
+.skl-overlay[data-skl-layout="mirror"] > .skl-block {
+  position: absolute;
+  min-height: 0;
+}
+
+.skl-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--skl-gap);
+  min-width: 0;
+}
+
+.skl-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: calc(var(--skl-radius) + 8px);
+  background: var(--skl-surface);
+  border: 1px solid var(--skl-border);
+}
+
+.skl-cell-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+
+.skl-cell-pad {
+  padding: 20px 18px;
+}
+
+.skl-row {
+  display: flex;
+  align-items: center;
+  gap: var(--skl-gap);
+  min-width: 0;
+}
+
+.skl-lines {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.skl-line {
+  height: var(--skl-line-h, 0.72em);
+  min-height: 7px;
+  border-radius: 999px;
+}
+
+.skl-circle {
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.skl-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--skl-gap);
+  height: 100%;
+  min-height: 90px;
+}
+
+.skl-chart > .skl-block {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* ---------- table ---------- */
+
+.skl-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.skl-trow {
+  display: grid;
+  grid-template-columns: 2.2fr 1fr 1fr 0.9fr;
+  gap: 14px;
+  align-items: center;
+  padding: 19px 8px;
+}
+
+.skl-trow + .skl-trow {
+  border-top: 1px solid var(--skl-line);
+}
+
+.skl-thead {
+  padding-top: 2px;
+  padding-bottom: 12px;
+}
+
+.skl-thead .skl-line {
+  min-height: 8px;
+}
+
+.skl-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* ---------- reveal ---------- */
+
+[data-skl-state="done"] > *:not(.skl-overlay) {
+  animation: skl-content-in 200ms ease both;
+}
+
+/* ---------- debug ---------- */
+
+[data-skl-debug] .skl-block {
+  outline: 1px dashed rgba(255, 64, 129, 0.7);
+  outline-offset: -1px;
+}
+
+[data-skl-debug] .skl-overlay {
+  outline: 2px solid rgba(255, 64, 129, 0.9);
+  outline-offset: -2px;
+}
+
+/* ---------- keyframes ---------- */
+
+@keyframes skl-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes skl-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes skl-content-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- preferences ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .skl-overlay {
+    transition: none;
+  }
+
+  .skl-block::after {
+    display: none;
+  }
+
+  .skl-overlay[data-skl-preset="pulse"] .skl-block,
+  [data-skl-state="done"] > * {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-data: reduce) {
+  .skl-block::after {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .skl-block {
+    background: CanvasText;
+    opacity: 0.25;
+  }
+}

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SPA · skeleton-load</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/app.css" />
+    <script>
+      try {
+        window.SKELETON_LOAD_CONFIG = { preset: localStorage.getItem('skl-preset') || 'shimmer', delay: 80 }
+      } catch (e) {
+        window.SKELETON_LOAD_CONFIG = { delay: 80 }
+      }
+    </script>
+    <script src="/dist/skeleton-load.auto.js" defer></script>
+    <script src="assets/demo.js" defer></script>
+  </head>
+  <body>
+    <main class="page">
+      <div class="section-head" style="padding-top: 12px; margin-bottom: 24px">
+        <div>
+          <span class="eyebrow">Client-side routing</span>
+          <h1 style="font-size: clamp(30px, 4vw, 42px); letter-spacing: -0.04em">No extra wiring</h1>
+          <p style="color: var(--muted)">
+            Switch views. The engine watches the DOM, so new sections get skeletons without a single
+            extra call.
+          </p>
+        </div>
+      </div>
+
+      <nav class="spa-nav" id="nav">
+        <button type="button" data-view="feed" data-active="1">Feed</button>
+        <button type="button" data-view="stats">Stats</button>
+        <button type="button" data-view="gallery">Gallery</button>
+      </nav>
+
+      <section class="spa-view" id="view" data-skeleton="auto"></section>
+
+      <footer class="footer">
+        <span>skeleton-load v0.1.0 · MIT</span>
+        <span>one MutationObserver handles every route change</span>
+      </footer>
+    </main>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const view = document.getElementById('view')
+        const nav = document.getElementById('nav')
+
+        const FEED = [
+          { name: 'Maya Ibrahim', text: 'Shipped the new billing page with a skeleton on every panel.', time: '12m' },
+          { name: 'Omar Farouk', text: 'Removed the last spinner from the dashboard. CLS is finally zero.', time: '48m' },
+          { name: 'Sara Nabil', text: 'Wrote up our approach to reserving space for late content.', time: '2h' },
+          { name: 'Youssef Adel', text: 'The recorder tool saved me an hour of measuring boxes.', time: '5h' },
+        ]
+
+        const feed = () => `
+          <div class="feed">
+            ${FEED.map(
+              (item) => `
+              <div class="card feed-item">
+                <span class="demo-thumb"></span>
+                <div>
+                  <h4>${item.name}</h4>
+                  <p>${item.text}</p>
+                  <p style="color: var(--faint); font-size: 12px; margin-top: 4px">${item.time} ago</p>
+                </div>
+              </div>`,
+            ).join('')}
+          </div>`
+
+        const stats = () => `
+          <div class="stat-row">
+            ${[
+              ['Sessions', '18,204'],
+              ['Avg. load', '640 ms'],
+              ['Bounce', '12%'],
+            ]
+              .map(
+                ([label, value]) => `
+              <div class="card kpi">
+                <span class="label">${label}</span>
+                <span class="value">${value}</span>
+                <span class="delta up">▲ this week</span>
+              </div>`,
+              )
+              .join('')}
+          </div>
+          <div class="card panel" style="margin-top: 16px">
+            <div class="panel-head"><h3>Traffic</h3><span>last 7 days</span></div>
+            <div class="chart" style="height: 220px">
+              ${[42, 58, 51, 74, 66, 82, 70]
+                .map((height, index) => `<div class="bar" style="height: ${height}%"><span>${index + 1}</span></div>`)
+                .join('')}
+            </div>
+          </div>`
+
+        const gallery = () => `
+          <div class="grid cols-3">
+            ${['ripple', 'meadow', 'prism', 'dusk', 'ember', 'tide']
+              .map(
+                (id) => `
+              <div class="card product">
+                <div class="product-media">
+                  <img src="/demo/slow/${id}" width="640" height="480" alt="${id}">
+                </div>
+                <div class="product-body">
+                  <h3 style="text-transform: capitalize">${id}</h3>
+                  <p class="meta">Fetched after the route change</p>
+                </div>
+              </div>`,
+              )
+              .join('')}
+          </div>`
+
+        const VIEWS = { feed, stats, gallery }
+
+        async function show(name) {
+          nav.querySelectorAll('button').forEach((button) => {
+            button.dataset.active = button.dataset.view === name ? '1' : '0'
+          })
+          view.innerHTML = ''
+          view.setAttribute('data-skeleton', name === 'stats' ? 'list' : 'auto')
+          window.SkeletonLoad?.refresh(view)
+          await window.demo.sleep(name === 'gallery' ? 900 : 1200)
+          view.innerHTML = VIEWS[name]()
+        }
+
+        nav.addEventListener('click', (event) => {
+          const button = event.target.closest('[data-view]')
+          if (button) show(button.dataset.view)
+        })
+
+        window.__demo = { replay: () => show('feed') }
+        show('feed')
+      })
+    </script>
+  </body>
+</html>
