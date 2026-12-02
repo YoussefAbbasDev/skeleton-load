@@ -17,7 +17,7 @@ await build({
   ...common,
   entryPoints: ['src/vanilla.ts'],
   outfile: 'dist/skeleton-load.auto.js',
-  banner: { js: '/*! skeleton-load v0.1.0 — MIT — https://github.com/skeleton-load */' },
+  banner: { js: '/*! skeleton-load v0.1.0 | MIT | https://www.npmjs.com/package/skeleton-load */' },
 })
 
 await build({

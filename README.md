@@ -4,87 +4,96 @@
 
 **Loading states that look like the page they replace.**
 
-One script tag. Every image and video gets a skeleton automatically. Everything else takes one attribute.
+Images and video are automatic. Everything else takes one attribute.
 
-`~8 kB gzip` · `zero dependencies` · `TypeScript` · `MIT`
+`≈8 kB gzip` · `zero dependencies` · `TypeScript` · `MIT`
 
 </div>
 
 ---
 
-## Why
+## The idea
 
-Most skeleton libraries ask you to rebuild your layout as grey boxes by hand, and most of them still shift when the real content lands.
+Most skeleton screens are hand-built grey boxes that don't match the content, and most of them still shift the page when the real content arrives.
 
-`skeleton-load` takes the opposite approach:
+`skeleton-load` does three things instead:
 
-- **Media is automatic.** Every `<img>`, `<video>` and `<iframe>` is detected, covered with a shimmer, and its exact box is preserved — so the page never jumps when the file arrives.
-- **Containers take one attribute.** Mark a region with `data-skeleton`, and the engine paints the right shape inside it.
-- **No guessing.** It never invents skeletons for content that already exists. You stay in control.
-- **Timing is designed.** Fast loads never flash (120 ms delay), short skeletons stay on screen long enough to read (300 ms minimum), and there is a safety valve so nothing can hang forever.
+1. **Media is automatic.** Every `<img>`, `<video>` and `<iframe>` is detected, covered with a placeholder, and keeps its exact box — so nothing jumps when the file lands.
+2. **Containers take one attribute.** Mark a region with `data-skeleton`, and the engine paints the right shape inside it.
+3. **It never guesses.** It won't invent a skeleton for content that already exists. You stay in control, and the result stays predictable.
 
----
-
-## Demo
-
-The repository ships with a full demo: product grid, dashboard, editorial page and an SPA with client-side navigation.
-
-```bash
-git clone <repo>
-cd skeleton-load
-npm install
-npm run build
-npm run demo        # http://localhost:4173
-```
-
-The demo server intentionally delays its images (`/demo/slow/:id`) so you can watch the skeletons work.
+Timing is part of the design too: fast loads never flash, short skeletons stay on screen long enough to read, and there's a safety valve so nothing can hang forever.
 
 ---
 
-## Install
+## Quick start
 
-```bash
-npm install skeleton-load
-```
-
-Or use the CDN build with no build step:
-
-```html
-<script src="https://cdn.jsdelivr.net/npm/skeleton-load/dist/skeleton-load.auto.js" defer></script>
-```
-
-That single line starts the engine on `DOMContentLoaded` and covers every image, video and iframe on the page.
-
----
-
-## The whole integration, in three lines
+### Script tag
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/skeleton-load/dist/skeleton-load.auto.js" defer></script>
 
 <main data-skeleton="auto">
-  <img src="/hero.jpg" alt="Hero">        <!-- automatic -->
-  <section id="products"></section>       <!-- skeleton via auto -->
+  <img src="/hero.jpg" alt="Hero">     <!-- automatic -->
+  <section id="products"></section>    <!-- skeleton via auto -->
 </main>
 ```
 
-### What is automatic
+That's a complete integration. `auto` mirrors the real children of the container, so the placeholder matches the layout you already have. When the container is empty, it falls back to a calm list of rows.
 
-| Element | What happens |
-| --- | --- |
-| `<img>` | Shimmer appears over the image box until `load` / `error`. |
-| `<video>` | Shimmer until the first frame is ready. |
-| `<iframe>` | Shimmer until the frame finishes loading. |
+### npm
 
-Lazy media (`loading="lazy"`) is only painted when it is close to the viewport.
-
-### What needs an attribute
-
-Anything that is not media — cards, product grids, tables, text, charts — gets a deterministic shape from one attribute:
-
-```html
-<div id="products" data-skeleton="grid" data-skeleton-cols="3" data-skeleton-count="6"></div>
+```bash
+npm install skeleton-load
 ```
+
+```js
+import { startSkeleton } from 'skeleton-load'
+
+startSkeleton({ preset: 'shimmer', delay: 120 })
+```
+
+Or use a framework adapter:
+
+```tsx
+// React
+import { Skeleton } from 'skeleton-load/react'
+
+<Skeleton loading={pending} shape="card" ratio="4/3">
+  <ProductCard product={product} />
+</Skeleton>
+```
+
+---
+
+## Demo
+
+The repository ships with a five-page demo: overview + playground, shop, dashboard, editorial article and an SPA with client-side routing. The demo server deliberately delays its images so you can watch every skeleton do its job.
+
+```bash
+npm install
+npm run build
+npm run demo      # http://localhost:4173
+```
+
+The demo also includes a light/dark toggle, preset switcher, replay button and a live "loading" counter.
+
+---
+
+## How it behaves
+
+| Situation | What happens |
+| --- | --- |
+| `<img>` / `<video>` / `<iframe>` | Placeholder until `load` or `error`. No attribute needed. |
+| Media with `loading="lazy"` | Only painted when it comes within ~320 px of the viewport. |
+| Empty container with `data-skeleton` | Painted immediately (after the delay). |
+| Container that already has content | **Ignored by design.** Add `data-skeleton-state="loading"` to force it. |
+| Container while content is loading | Use `data-skeleton-state="loading"`, then switch it to `"done"`. |
+| `data-skeleton="off"` or `data-skeleton-skip` | The whole subtree is left alone. |
+| Load finishes before `delay` | Nothing is painted — no flash. |
+| Skeleton removed after a short paint | `minVisible` keeps it up long enough not to look like a glitch. |
+
+> **The one rule worth remembering:** a skeleton container should be empty, or explicitly forced with `data-skeleton-state="loading"`. This is what keeps the library from covering real content.
 
 ---
 
@@ -94,40 +103,42 @@ Anything that is not media — cards, product grids, tables, text, charts — ge
 
 | `data-skeleton` | Result |
 | --- | --- |
-| `auto` | Mirrors the real children of the container, or falls back to stacked blocks when empty. Best default. |
+| `auto` | Mirrors the container's real children, or falls back to rows when empty. The best default. |
 | `card` | Media block + title + two lines + footer. |
-| `grid` | A grid of card cells. Pair with `data-skeleton-cols` and `data-skeleton-count`. |
+| `grid` | Grid of card cells. Pair with `data-skeleton-cols` and `data-skeleton-count`. |
 | `list` | Rows with an avatar and two lines. Pair with `data-skeleton-count`. |
-| `text` | N paragraphs of lines. Pair with `data-skeleton-lines`. |
-| `table` | Faithful table: header, avatar + two-line owner cell, three data cells. |
-| `media` | A single aspect-ratio media block. |
+| `text` | Paragraph-like lines. Pair with `data-skeleton-lines`. |
+| `table` | Header + rows with avatar, owner name, and three data cells. |
+| `media` | A single media block with an aspect ratio. |
 | `avatar` | A centred circle. |
-| `chart` | A bar chart silhouette. |
+| `chart` | A bar-chart silhouette. |
 | `profile` | Avatar + two centred lines. |
 | `off` | Opt the subtree out completely. |
 
+An empty value (`data-skeleton`, `data-skeleton=""`, `data-skeleton="true"`) is treated as `auto`.
+
 ### Attributes
 
-| Attribute | Applies to | Description |
+| Attribute | Used by | Description |
 | --- | --- | --- |
-| `data-skeleton="<shape>"` | any element | The shape to paint. `""` / `"true"` / `"1"` mean `auto`. |
-| `data-skeleton-state="loading"` | any element | Force the skeleton on, even if the element has content. |
-| `data-skeleton-state="done"` | any element | Reveal immediately and remove the skeleton. |
-| `data-skeleton-preset="shimmer\|pulse\|static"` | any element | Override the animation for this subtree. Inherited. |
-| `data-skeleton-theme="light\|dark\|auto"` | any element | Override tone detection. |
-| `data-skeleton-lines="3"` | text / list | Number of lines (1–12). |
-| `data-skeleton-count="6"` | grid / list / table | Number of repeated rows or cells (1–24). |
-| `data-skeleton-cols="3"` | grid | Grid columns (1–6). |
-| `data-skeleton-ratio="16/9"` | card / grid / media | Aspect ratio of the media block. |
+| `data-skeleton="<shape>"` | any element | Shape to paint. |
+| `data-skeleton-state="loading"` | any element | Force the skeleton on, even with content present. |
+| `data-skeleton-state="done"` | any element | Reveal now and remove the skeleton. |
+| `data-skeleton-preset="shimmer\|pulse\|static"` | any element | Override motion for this subtree. Inherited. |
+| `data-skeleton-theme="light\|dark\|auto"` | any element | Override tone detection. Inherited. |
+| `data-skeleton-lines="4"` | `text` | Number of lines (1–12). |
+| `data-skeleton-count="6"` | `grid`, `list`, `table`, `auto` fallback | Repeated rows/cells (1–24). |
+| `data-skeleton-cols="3"` | `grid` | Columns (1–6). |
+| `data-skeleton-ratio="16/9"` | `card`, `grid`, `media` | Media aspect ratio. |
 | `data-skeleton-h="250"` | any element | Reserve a minimum height in px while loading. |
-| `data-skeleton-radius="12"` | any element | Override the placeholder corner radius in px. |
-| `data-skeleton-depth="2"` | auto | Mirror two levels of children instead of one. |
+| `data-skeleton-radius="12"` | any element | Placeholder corner radius in px. |
+| `data-skeleton-depth="2"` | `auto` | Mirror two levels of children instead of one. |
 | `data-skeleton-skip` | any element | Never skeleton this element or its subtree. |
 | `data-skeleton-lazy="true"` | media | Treat the media as lazy even without `loading="lazy"`. |
 
 ### Driving it from your own state
 
-The attribute you set is the attribute the engine listens to. Practically, that means a single boolean in your app maps to a single attribute:
+The attribute you set is the attribute the engine observes. A boolean in your app maps to one attribute:
 
 ```html
 <div id="panel" data-skeleton="card" data-skeleton-state="loading"></div>
@@ -138,7 +149,7 @@ const panel = document.getElementById('panel')
 panel.setAttribute('data-skeleton-state', data ? 'done' : 'loading')
 ```
 
-The engine observes the attribute. No `refresh()` call is required.
+No `refresh()` call is needed — the mutation is picked up automatically.
 
 ---
 
@@ -149,13 +160,13 @@ import { startSkeleton, skeletonLoad } from 'skeleton-load'
 
 startSkeleton({ preset: 'pulse', delay: 100 })
 
-// later
+// Later, anywhere:
 skeletonLoad.hide(element)
 skeletonLoad.refresh(newSection)
 skeletonLoad.setPreset('static')
 ```
 
-Or take full control with an isolated instance:
+For full control, create an isolated instance:
 
 ```js
 import { createSkeletonLoad } from 'skeleton-load'
@@ -173,26 +184,39 @@ engine.stop()
 engine.destroy()
 ```
 
-### `SkeletonOptions`
+### Methods
+
+| Method | Description |
+| --- | --- |
+| `start()` | Inject styles, start observing, scan the document. |
+| `stop()` | Stop observing and remove every active skeleton. |
+| `refresh(root?)` | Scan a subtree (or the configured root) again. |
+| `update(options)` | Merge new options and refresh. |
+| `setPreset(preset)` | Shortcut for `update({ preset })`. |
+| `show(element)` / `hide(element)` | Drive one element manually. |
+| `destroy()` | Stop and remove the injected stylesheet. |
+| `active` | Elements currently showing a skeleton. |
+| `report` | `{ shown, hidden, total }` counters. |
+
+### Options
 
 | Option | Default | Description |
 | --- | --- | --- |
 | `preset` | `"shimmer"` | `shimmer`, `pulse` or `static`. |
 | `theme` | `"auto"` | `auto` derives the tone from the nearest opaque background; `light` / `dark` force it. |
 | `delay` | `120` | Don't paint for loads faster than this (ms). Prevents flashing. |
-| `minVisible` | `300` | Once painted, keep it visible at least this long (ms). |
-| `maxWait` | `5000` | Safety net; force the skeleton to end after this long. `0` disables. |
+| `minVisible` | `300` | Once painted, stay visible at least this long (ms). |
+| `maxWait` | `5000` | Safety net: end the skeleton after this long. `0` disables. |
 | `autoMedia` | `true` | Automatically skeleton `<img>`, `<video>` and `<iframe>`. |
 | `observe` | `true` | Watch the DOM for late content and SPA navigation. |
 | `css` | `true` | Inject the stylesheet. Set `false` if you import `skeleton-load/styles.css`. |
 | `nonce` | `""` | CSP nonce for the injected `<style>` tag. |
-| `root` | `document` | Scan a subtree instead of the whole document. |
-| `debug` | `false` | Outline every skeleton and log matches. |
+| `root` | `document` | Subtree used for the initial scan. |
+| `debug` | `false` | Outline every skeleton and expose what was matched. |
 | `respectReducedMotion` | `true` | Honour `prefers-reduced-motion` and `prefers-reduced-data`. |
-| `onShow` | — | Called when a skeleton becomes visible. |
-| `onHide` | — | Called when a skeleton is removed. |
+| `onShow` / `onHide` | — | Called when a skeleton appears or is removed. |
 
-You can also configure the auto build from the page:
+### Configuring the auto build
 
 ```html
 <script>
@@ -201,7 +225,67 @@ You can also configure the auto build from the page:
 <script src="/dist/skeleton-load.auto.js" defer></script>
 ```
 
-Set `autoStart: false` to load the runtime without starting it.
+Set `autoStart: false` to load the runtime without booting it. `window.SkeletonLoad` exposes `start`, `stop`, `refresh`, `setPreset`, `show`, `hide` and `engine`.
+
+---
+
+## Recipes
+
+### Refresh a filtered list
+
+```html
+<div id="results" data-skeleton="grid" data-skeleton-cols="3" data-skeleton-count="6"></div>
+```
+
+```js
+async function search(query) {
+  const results = document.getElementById('results')
+  results.innerHTML = ''                 // empty the zone
+  results.setAttribute('data-skeleton-state', 'loading')
+  const data = await fetch(`/api/search?q=${query}`).then((r) => r.json())
+  results.innerHTML = data.map(card).join('')
+  results.setAttribute('data-skeleton-state', 'done')
+}
+```
+
+### SPA route change
+
+```js
+function render(view) {
+  const outlet = document.getElementById('outlet')
+  outlet.innerHTML = ''
+  outlet.setAttribute('data-skeleton', 'auto')
+  outlet.setAttribute('data-skeleton-state', 'loading')
+  loadView(view).then((html) => {
+    outlet.innerHTML = html
+    outlet.setAttribute('data-skeleton-state', 'done')
+  })
+}
+```
+
+The engine's `MutationObserver` also catches new content that appears without any call at all.
+
+### Server-rendered loading state
+
+Render the attribute in your HTML so the first paint already has a skeleton:
+
+```html
+<div data-skeleton="table" data-skeleton-state="loading" data-skeleton-count="6"></div>
+```
+
+Then flip it to `done` on hydration or when the data resolves. No client-only flash.
+
+### One stubborn image
+
+```html
+<img src="/chart.png" data-skeleton="media" data-skeleton-ratio="16/9">
+```
+
+### Turn everything off for a section
+
+```html
+<section data-skeleton-skip>...</section>
+```
 
 ---
 
@@ -224,13 +308,13 @@ export function Product({ product, loading }: Props) {
 
 | Prop | Type | Description |
 | --- | --- | --- |
-| `loading` | `boolean` | When `true`, the skeleton is shown. |
+| `loading` | `boolean` | Show the skeleton while `true`. |
 | `shape` | `Shape` | Defaults to `auto`. |
-| `preset` | `Preset` | Per-element animation. |
+| `preset` | `Preset` | Per-element motion. |
 | `lines` / `ratio` / `height` | `number` / `string` / `number` | Same as the data attributes. |
 | `as` | `ElementType` | Rendered element. Defaults to `div`. |
 
-`useSkeleton(loading, options)` returns the raw attributes when you don't want a wrapper:
+`useSkeleton(loading, options)` returns the raw attributes when a wrapper isn't wanted:
 
 ```tsx
 import { useSkeleton } from 'skeleton-load/react'
@@ -241,16 +325,13 @@ function Panel({ loading, children }) {
 }
 ```
 
-`startSkeleton()` is available if you want to boot the engine without rendering a `Skeleton`.
-
----
+`startSkeleton()` boots the engine without rendering anything.
 
 ## Next.js
 
-The React adapter is all you need — the engine boots on mount and injects the stylesheet itself:
+The React adapter is all you need; the engine boots on mount and injects its stylesheet:
 
 ```tsx
-// app/products/page.tsx
 'use client'
 import { Skeleton } from 'skeleton-load/react'
 
@@ -263,7 +344,7 @@ export default function Products({ products, loading }: Props) {
 }
 ```
 
-For static exports or custom HTML pipelines you can also wrap the config:
+For static exports you can also wrap the config:
 
 ```js
 // next.config.mjs
@@ -272,9 +353,7 @@ import { withSkeleton } from 'skeleton-load/next'
 export default withSkeleton({}, { preset: 'shimmer', delay: 120 })
 ```
 
-> `withSkeleton` injects the runtime into HTML emitted through webpack. On the App Router, prefer the component above — it works with streaming and does not depend on the HTML build step.
-
----
+> `withSkeleton` injects the runtime into HTML emitted through webpack. On the App Router, prefer the component above — it works with streaming and doesn't depend on the HTML build step.
 
 ## Vue / Nuxt
 
@@ -297,9 +376,7 @@ createApp(App).use(SkeletonLoad).mount('#app')
 
 Props: `loading`, `shape`, `preset`, `lines`, `ratio`, `height`, `tag`.
 
-For Nuxt, register the plugin client-side (`plugins/skeleton.client.ts`) so the engine never runs during SSR.
-
----
+For Nuxt, register a client-only plugin (`plugins/skeleton.client.ts`) so the engine never runs during SSR.
 
 ## Vite
 
@@ -309,19 +386,15 @@ import { defineConfig } from 'vite'
 import { skeletonLoad } from 'skeleton-load/vite'
 
 export default defineConfig({
-  plugins: [
-    skeletonLoad({
-      preset: 'shimmer',
-      delay: 120,
-      autoMark: true,
-    }),
-  ],
+  plugins: [skeletonLoad({ preset: 'shimmer', autoMark: true })],
 })
 ```
 
-The plugin injects the critical CSS into `index.html`, inlines the runtime, and adds the config object. Options: `preset`, `theme`, `delay`, `minVisible`, `maxWait`, `autoMedia`, `observe`, `debug`, `runtime` (`"inline" | "external" | "none"`), `src`, `css`, `nonce`, `autoMark`.
+Injects the critical CSS, inlines the runtime and adds the config object to `index.html`.
 
----
+Options: `preset`, `theme`, `delay`, `minVisible`, `maxWait`, `autoMedia`, `observe`, `debug`, `runtime` (`"inline" | "external" | "none"`), `src`, `css`, `nonce`, `autoMark`.
+
+With `runtime: 'external'`, copy `dist/skeleton-load.auto.js` to the URL in `src` yourself.
 
 ## Webpack
 
@@ -334,13 +407,13 @@ module.exports = {
 }
 ```
 
-It hooks `processAssets` and injects the same snippet into every emitted `.html` asset. Idempotent.
+Hooks `processAssets` and injects into every emitted `.html` asset. Idempotent.
 
 ---
 
-## CSS
+## Styling
 
-Import the stylesheet once if you disabled runtime injection:
+Import the stylesheet once if runtime injection is disabled:
 
 ```js
 import 'skeleton-load/styles.css'
@@ -354,9 +427,9 @@ import 'skeleton-load/styles.css'
 | `pulse` | Blocks fade in and out together. |
 | `static` | No animation; a calm grey block. |
 
-### Design tokens
+### Tokens
 
-Every visual is driven by CSS variables on `.skl-overlay`, so you can retheme without touching the JS:
+Every visual is a CSS variable on `.skl-overlay`:
 
 ```css
 .skl-overlay {
@@ -368,16 +441,55 @@ Every visual is driven by CSS variables on `.skl-overlay`, so you can retheme wi
   --skl-solid: #f1f1f6;
   --skl-radius: 8px;
   --skl-gap: 10px;
+  --skl-speed: 1.6s;
 }
+```
 
-/* Or scope it to one region */
+Scope an override to one region:
+
+```css
 .dark-panel .skl-overlay {
   --skl-base: rgba(255, 255, 255, 0.12);
   --skl-highlight: rgba(255, 255, 255, 0.24);
 }
 ```
 
-The engine detects whether the surface behind an element is light or dark and sets `data-skl-tone="dark"` automatically, so skeletons stay visible on dark themes without configuration.
+### Light and dark
+
+The engine finds the nearest opaque background behind an element and sets `data-skl-tone="light|dark"`, so skeletons stay visible on dark themes with no configuration. Force it per element with `data-skeleton-theme="dark"` or globally with the `theme` option.
+
+You can target the result directly:
+
+```css
+.skl-overlay[data-skl-tone="dark"] {
+  --skl-base: rgba(255, 255, 255, 0.14);
+}
+```
+
+---
+
+## Accessibility
+
+- Overlays are `aria-hidden` and `pointer-events: none`.
+- Content is hidden with `visibility`, which also removes it from the accessibility tree while it isn't usable yet.
+- `prefers-reduced-motion: reduce` disables the shimmer and the reveal animation.
+- `prefers-reduced-data: reduce` drops the shimmer gradient.
+- Animations pause while the tab is hidden.
+- `forced-colors` mode falls back to `CanvasText`.
+- Nothing runs until the DOM is ready.
+
+## How it avoids layout shift
+
+1. Media keeps its intrinsic box; the overlay is positioned over the media and never affects layout.
+2. Empty containers are measured invisibly at their real width, then the measured height is reserved as `min-height` on the host.
+3. Content is hidden with `visibility`, not `display`, so the layout is already correct while the skeleton plays.
+4. `delay` prevents a skeleton from flashing on warm caches; `minVisible` prevents a sub-frame appearance.
+
+Measured in the bundled demo: shop `CLS ≈ 0.019`, dashboard `CLS ≈ 0.011`, SPA `0` — all well under the "good" threshold of 0.1.
+
+## Browser support
+
+Chrome/Edge 88+, Firefox 89+, Safari 15+. The library relies on CSS variables, `aspect-ratio`, `ResizeObserver` and `IntersectionObserver`. Older browsers still get placeholders and timing; some of the richer shapes render in a simplified form.
 
 ---
 
@@ -389,58 +501,51 @@ npx skeleton-load record http://localhost:3000
 npx skeleton-load inject --dir dist
 ```
 
-- **`init`** detects Next, Vite, Nuxt, React or plain HTML and prints the exact setup for your project.
-- **`record`** starts a tiny dev server; paste one line into DevTools, then click any element on your page to copy the right `data-skeleton` snippet. It works on any site, including production.
-- **`inject`** adds the runtime and CSS to every built `.html` file. Idempotent — safe to re-run after a rebuild.
+| Command | What it does |
+| --- | --- |
+| `init` | Detects Next, Vite, Nuxt, React or plain HTML and prints the exact setup. |
+| `record [url] [--port 7317]` | Starts a dev server; paste one line into DevTools, then click any element to copy its snippet. Works on any site, including production. |
+| `inject [--dir dist]` | Adds the runtime and CSS to every built `.html` file. Idempotent. |
 
 ---
 
-## How it avoids layout shift
+## What it deliberately doesn't do
 
-1. Media keeps its intrinsic box. The overlay is positioned over the `<img>` and never affects layout.
-2. Empty containers are measured: the engine paints the skeleton off-screen, reads its natural height, and reserves it as `min-height` on the host. When the content arrives, the reserved height is removed and the reveal happens in place.
-3. Content is hidden with `visibility`, not `display`, so the layout is already correct while the skeleton plays.
-4. `delay` prevents a skeleton from flashing on warm caches; `minVisible` prevents a jarring sub-frame appearance.
-
-Measured in the bundled demo: shop `CLS ≈ 0.019`, dashboard `CLS ≈ 0.011` — both well under the "good" threshold of 0.1.
-
----
-
-## Accessibility & performance
-
-- Overlays are `aria-hidden` and `pointer-events: none`; screen readers never see them.
-- `prefers-reduced-motion: reduce` disables the shimmer and the reveal animation.
-- `prefers-reduced-data: reduce` drops the shimmer gradient.
-- Animations pause when the tab is hidden.
-- `forced-colors` mode falls back to `CanvasText`.
-- Nothing runs until the DOM is ready; the engine is a single shared instance (`Symbol.for('skeleton-load:default')`), so multiple bundles on one page never double-paint.
-
-## Browser support
-
-Chrome/Edge 88+, Firefox 89+, Safari 15.4+ (anything with `color-mix` and `ResizeObserver`). Older browsers get a flat grey skeleton instead of a gradient.
+- **No automatic detection for cards, text or tables.** Guessing produces mismatched shapes; one attribute is a better contract.
+- **No skeletons for containers that already have content.** Empty the zone or set `data-skeleton-state="loading"`.
+- **No CSS background-image tracking.** Use `<img>` when you need a skeleton.
+- **No Shadow DOM scanning.** Call `engine.refresh(shadowRoot)` and pass attributes manually if you need it.
+- **No data fetching.** The engine only renders the loading state; how the data arrives is your call.
 
 ---
+
+## Project layout
+
+```
+src/core/        engine, config, shapes, tokens, singleton
+src/react/       React component + hook
+src/vue/         Vue component + plugin
+src/next/        next.config wrapper
+src/plugins/     Vite and Webpack injection
+src/cli/         init / inject / record
+src/styles/      skeleton stylesheet (shipped as a generated string)
+demo/            five-page demo + latency server
+tests/           engine tests (jsdom)
+scripts/         prebuild, postbuild, size report
+```
 
 ## Development
 
 ```bash
 npm install
 npm run build       # prebuild → tsup → postbuild (IIFE + CLI + CSS)
-npm test            # 16 engine tests in jsdom
+npm test            # 18 engine tests in jsdom
 npm run typecheck
 npm run size
 npm run demo
 ```
 
-Architecture:
-
-- `src/core/` — engine, config, shape builders, singleton, generated CSS.
-- `src/react`, `src/vue`, `src/next` — thin adapters over the same engine.
-- `src/plugins/` — Vite/Webpack injection; they embed a prebuilt IIFE runtime.
-- `src/cli/` — `init`, `inject`, `record`.
-- `demo/` — the four-page demo and a static server with artificial latency.
-
-Build order matters: `scripts/prebuild.mjs` generates `src/core/css.generated.ts` and `src/plugins/runtime.generated.ts` before `tsup` compiles.
+Build order matters: `scripts/prebuild.mjs` generates `src/core/css.generated.ts` and `src/plugins/runtime.generated.ts` before `tsup` compiles, and `scripts/postbuild.mjs` writes the IIFE bundles after `tsup` cleans `dist`.
 
 ## Publishing
 
@@ -449,7 +554,7 @@ npm login
 npm publish
 ```
 
-`prepublishOnly` runs the build and the test suite first.
+`prepublishOnly` runs the build and the full test suite first.
 
 ## License
 

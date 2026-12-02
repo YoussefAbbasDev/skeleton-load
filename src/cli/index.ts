@@ -110,7 +110,7 @@ function usage(): void {
   console.log('  data-skeleton-preset="shimmer|pulse|static"')
   console.log('  data-skeleton="off"                   never touch this subtree')
   console.log()
-  console.log(`${dim('Docs: https://github.com/skeleton-load')}`)
+  console.log(`${dim('Docs: https://www.npmjs.com/package/skeleton-load')}`)
 }
 
 async function init(dir: string): Promise<void> {

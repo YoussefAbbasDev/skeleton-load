@@ -51,6 +51,12 @@ export const skeletonLoad = {
   setPreset(preset: NonNullable<SkeletonOptions['preset']>): SkeletonEngine {
     return getEngine().setPreset(preset)
   },
+  show(element: Element): SkeletonEngine {
+    return getEngine().show(element)
+  },
+  hide(element: Element): SkeletonEngine {
+    return getEngine().hide(element)
+  },
   get engine(): SkeletonEngine {
     return getEngine()
   },

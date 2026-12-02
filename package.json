@@ -18,43 +18,114 @@
   "license": "MIT",
   "author": "youss",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/skeleton-load.auto.js",
+    "./dist/skeleton-load.record.js",
+    "./dist/vanilla.js",
+    "./dist/vanilla.cjs",
+    "./dist/record.js",
+    "./dist/record.cjs",
+    "./dist/skeleton-load.css"
+  ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "unpkg": "./dist/skeleton-load.auto.js",
+  "jsdelivr": "./dist/skeleton-load.auto.js",
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./react": {
-      "types": "./dist/react/index.d.ts",
-      "import": "./dist/react/index.js",
-      "require": "./dist/react/index.cjs"
+      "import": {
+        "types": "./dist/react/index.d.ts",
+        "default": "./dist/react/index.js"
+      },
+      "require": {
+        "types": "./dist/react/index.d.cts",
+        "default": "./dist/react/index.cjs"
+      }
     },
     "./vue": {
-      "types": "./dist/vue/index.d.ts",
-      "import": "./dist/vue/index.js",
-      "require": "./dist/vue/index.cjs"
+      "import": {
+        "types": "./dist/vue/index.d.ts",
+        "default": "./dist/vue/index.js"
+      },
+      "require": {
+        "types": "./dist/vue/index.d.cts",
+        "default": "./dist/vue/index.cjs"
+      }
     },
     "./next": {
-      "types": "./dist/next/index.d.ts",
-      "import": "./dist/next/index.js",
-      "require": "./dist/next/index.cjs"
+      "import": {
+        "types": "./dist/next/index.d.ts",
+        "default": "./dist/next/index.js"
+      },
+      "require": {
+        "types": "./dist/next/index.d.cts",
+        "default": "./dist/next/index.cjs"
+      }
     },
     "./vite": {
-      "types": "./dist/plugins/vite.d.ts",
-      "import": "./dist/plugins/vite.js",
-      "require": "./dist/plugins/vite.cjs"
+      "import": {
+        "types": "./dist/plugins/vite.d.ts",
+        "default": "./dist/plugins/vite.js"
+      },
+      "require": {
+        "types": "./dist/plugins/vite.d.cts",
+        "default": "./dist/plugins/vite.cjs"
+      }
     },
     "./webpack": {
-      "types": "./dist/plugins/webpack.d.ts",
-      "import": "./dist/plugins/webpack.js",
-      "require": "./dist/plugins/webpack.cjs"
+      "import": {
+        "types": "./dist/plugins/webpack.d.ts",
+        "default": "./dist/plugins/webpack.js"
+      },
+      "require": {
+        "types": "./dist/plugins/webpack.d.cts",
+        "default": "./dist/plugins/webpack.cjs"
+      }
     },
-    "./auto": "./dist/skeleton-load.auto.js",
-    "./record": "./dist/skeleton-load.record.js",
+    "./vanilla": {
+      "import": {
+        "types": "./dist/vanilla.d.ts",
+        "default": "./dist/vanilla.js"
+      },
+      "require": {
+        "types": "./dist/vanilla.d.cts",
+        "default": "./dist/vanilla.cjs"
+      }
+    },
+    "./auto": {
+      "import": {
+        "types": "./dist/vanilla.d.ts",
+        "default": "./dist/vanilla.js"
+      },
+      "require": {
+        "types": "./dist/vanilla.d.cts",
+        "default": "./dist/vanilla.cjs"
+      }
+    },
+    "./record": {
+      "import": {
+        "types": "./dist/record.d.ts",
+        "default": "./dist/record.js"
+      },
+      "require": {
+        "types": "./dist/record.d.cts",
+        "default": "./dist/record.cjs"
+      }
+    },
     "./styles.css": "./dist/skeleton-load.css",
     "./package.json": "./package.json"
   },
@@ -64,6 +135,7 @@
   "files": [
     "dist",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {
@@ -102,5 +174,8 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "skeleton-load": "^0.1.0"
   }
 }

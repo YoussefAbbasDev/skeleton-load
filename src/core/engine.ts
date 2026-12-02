@@ -25,6 +25,18 @@ import { now, raf } from './utils'
 
 type EntryState = 'pending' | 'shown' | 'done'
 
+const SPEC_ATTRIBUTES = new Set([
+  'data-skeleton',
+  'data-skeleton-preset',
+  'data-skeleton-lines',
+  'data-skeleton-count',
+  'data-skeleton-cols',
+  'data-skeleton-ratio',
+  'data-skeleton-h',
+  'data-skeleton-radius',
+  'data-skeleton-depth',
+])
+
 interface Entry {
   host: Element
   media: boolean
@@ -120,6 +132,11 @@ export class SkeletonEngine implements SkeletonController {
   destroy(): void {
     this.stop()
     this.destroyed = true
+    if (this.visibilityHandler) {
+      document.removeEventListener('visibilitychange', this.visibilityHandler)
+      this.visibilityHandler = null
+    }
+    document.documentElement.removeAttribute('data-skl-idle')
     if (this.styleEl) {
       removeStyles()
       this.styleEl = null
@@ -187,14 +204,7 @@ export class SkeletonEngine implements SkeletonController {
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: [
-        'data-skeleton',
-        'data-skeleton-state',
-        'data-skeleton-preset',
-        'data-skeleton-lines',
-        'src',
-        'loading',
-      ],
+      attributeFilter: [...SPEC_ATTRIBUTES, 'data-skeleton-state', 'data-skeleton-theme', 'src', 'loading'],
     })
   }
 
@@ -220,7 +230,13 @@ export class SkeletonEngine implements SkeletonController {
           this.syncState(target)
           continue
         }
-        if (name === 'data-skeleton' || name === 'data-skeleton-preset' || name === 'data-skeleton-lines') {
+        if (name === 'data-skeleton-theme') {
+          for (const entry of this.entries.values()) {
+            if (entry.host === target || target.contains(entry.host)) this.repaint(entry)
+          }
+          continue
+        }
+        if (name && SPEC_ATTRIBUTES.has(name)) {
           if (this.entries.has(target)) this.restart(target)
           else if (this.resolved.observe) roots.push(target)
           continue
@@ -395,6 +411,10 @@ export class SkeletonEngine implements SkeletonController {
   private paint(entry: Entry): void {
     if (entry.state !== 'pending') return
     const host = entry.host
+    if (!host.isConnected) {
+      this.teardown(entry, true)
+      return
+    }
     if (entry.media) {
       if (isLoadedMedia(host) && !entry.forced) {
         this.finish(entry)
@@ -470,7 +490,10 @@ export class SkeletonEngine implements SkeletonController {
 
   private mountMedia(entry: Entry, overlay: HTMLElement): void {
     const host = entry.host as HTMLElement
-    const parent = host.parentElement
+    // <picture> is an inline wrapper with no useful box of its own; mount the
+    // overlay on the element that actually lays the media out.
+    let parent = host.parentElement
+    while (parent && parent.tagName === 'PICTURE') parent = parent.parentElement
     if (!parent) return
     let position = ''
     try {

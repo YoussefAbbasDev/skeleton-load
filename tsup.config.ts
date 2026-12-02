@@ -4,6 +4,7 @@ export default defineConfig({
   entry: {
     index: 'src/index.ts',
     vanilla: 'src/vanilla.ts',
+    record: 'src/record.ts',
     'react/index': 'src/react/index.tsx',
     'vue/index': 'src/vue/index.ts',
     'next/index': 'src/next/index.ts',

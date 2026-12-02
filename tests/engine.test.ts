@@ -147,6 +147,26 @@ describe('configuration', () => {
     expect(document.querySelector('.skl-overlay')?.getAttribute('data-skl-tone')).toBe('light')
   })
 
+  it('repaints when an ancestor theme changes', async () => {
+    boot('<section id="wrap"><div data-skeleton="card"></div></section>')
+    await tick()
+    expect(document.querySelector('.skl-overlay')?.getAttribute('data-skl-tone')).toBe('light')
+
+    document.getElementById('wrap')?.setAttribute('data-skeleton-theme', 'dark')
+    await tick()
+    expect(document.querySelector('.skl-overlay')?.getAttribute('data-skl-tone')).toBe('dark')
+  })
+
+  it('repaints when a shape attribute changes', async () => {
+    boot('<div id="cells" data-skeleton="grid" data-skeleton-count="2"></div>')
+    await tick()
+    expect(document.querySelectorAll('.skl-cell').length).toBe(2)
+
+    document.getElementById('cells')?.setAttribute('data-skeleton-count', '5')
+    await tick(20)
+    expect(document.querySelectorAll('.skl-cell').length).toBe(5)
+  })
+
   it('can be driven manually', async () => {
     boot('<div id="manual"><p>already here</p></div>')
     await tick()
